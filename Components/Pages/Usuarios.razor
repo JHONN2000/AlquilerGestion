@@ -1,0 +1,388 @@
+﻿@page "/Usuarios"
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@inject BD db
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                Control de Acceso
+            </span>
+            <h1 class="h2 fw-bold text-dark mb-1">
+                Gestión de Usuarios
+            </h1>
+            <p class="text-muted mb-0">
+                Crea cuentas, actualiza credenciales y administra el acceso al sistema (@listaUsuarios.Count usuarios)
+            </p>
+        </div>
+
+        <button class="btn btn-primary mt-3 mt-md-0" @onclick="MostrarFormulario">
+            @(mostrarFormulario ? "Cerrar formulario" : "Nuevo Usuario")
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-4" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = string.Empty"></button>
+        </div>
+    }
+
+    <!-- Formulario registrar usuario -->
+    @if (mostrarFormulario)
+    {
+        <div class="mb-4 p-4 border rounded bg-light">
+            <h2 class="h5 fw-semibold text-dark mb-3">
+                Registrar Usuario
+            </h2>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Nombre</label>
+                <input class="form-control" placeholder="Nombre completo" @bind="nuevoUsuario.nombre" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Carnet</label>
+                <input class="form-control" placeholder="Número de carnet" @bind="nuevoUsuario.numeroCarnet" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Celular</label>
+                <input class="form-control" placeholder="Número de celular" @bind="nuevoUsuario.numeroCelular" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Contraseña</label>
+                <input type="password" class="form-control" placeholder="Contraseña" @bind="nuevoUsuario.contrasena" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" @onclick="GuardarUsuario">
+                    Guardar
+                </button>
+                <button class="btn btn-outline-secondary" @onclick="() => mostrarFormulario = false">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    }
+
+    <!-- Panel rápido para poner / cambiar nombre -->
+    @if (asignandoNombre)
+    {
+        <div class="mb-4 p-4 border rounded bg-light">
+            <h2 class="h5 fw-semibold text-dark mb-3">
+                Asignar Nombre — Carnet @usuarioNombre.numeroCarnet
+            </h2>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Nombre</label>
+                <input class="form-control" placeholder="Escribe el nombre del usuario" @bind="nombreTemporal" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" @onclick="GuardarNombre">
+                    Guardar Nombre
+                </button>
+                <button class="btn btn-outline-secondary" @onclick="CancelarNombre">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    }
+
+    <!-- Formulario editar usuario -->
+    @if (editando)
+    {
+        <div class="mb-4 p-4 border rounded bg-light">
+            <h2 class="h5 fw-semibold text-dark mb-3">
+                Editar Usuario
+            </h2>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Nombre</label>
+                <input class="form-control" placeholder="Nombre completo" @bind="usuarioEditar.nombre" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Carnet</label>
+                <input class="form-control" @bind="usuarioEditar.numeroCarnet" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Celular</label>
+                <input class="form-control" @bind="usuarioEditar.numeroCelular" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Contraseña</label>
+                <input type="password" class="form-control" @bind="usuarioEditar.contrasena" />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" @onclick="ActualizarUsuario">
+                    Actualizar
+                </button>
+                <button class="btn btn-outline-secondary" @onclick="CancelarEdicion">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    }
+
+    <!-- Lista de usuarios -->
+    <div>
+        <h2 class="h5 fw-semibold text-dark mb-3">
+            Lista de Usuarios (@listaUsuarios.Count)
+        </h2>
+
+        <div class="table-responsive border rounded">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Carnet</th>
+                        <th>Celular</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in listaUsuarios)
+                    {
+                        <tr>
+                            <td class="fw-medium">
+                                @if (!string.IsNullOrWhiteSpace(item.nombre))
+                                {
+                                    @item.nombre
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Sin nombre</span>
+                                }
+                            </td>
+                            <td>@item.numeroCarnet</td>
+                            <td>@item.numeroCelular</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => AbrirAsignarNombre(item)">
+                                        @(string.IsNullOrWhiteSpace(item.nombre) ? "Poner Nombre" : "Cambiar Nombre")
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => EditarUsuario(item)">
+                                        Editar
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarUsuario(item)">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    List<usuario> listaUsuarios = new();
+    usuario nuevoUsuario = new();
+    usuario usuarioEditar = new();
+    usuario usuarioNombre = new();
+
+    string nombreTemporal = "";
+    string mensaje = "";
+    bool mostrarFormulario = false;
+    bool editando = false;
+    bool asignandoNombre = false;
+
+    protected override void OnInitialized()
+    {
+        CargarDatos();
+    }
+
+    void CargarDatos()
+    {
+        listaUsuarios = db.usuarios
+            .AsNoTracking()
+            .OrderBy(u => u.idPrincipal)
+            .ToList();
+    }
+
+    void MostrarFormulario()
+    {
+        mostrarFormulario = !mostrarFormulario;
+        if (mostrarFormulario)
+        {
+            editando = false;
+            asignandoNombre = false;
+            nuevoUsuario = new usuario();
+        }
+    }
+
+    async Task GuardarUsuario()
+    {
+        if (string.IsNullOrWhiteSpace(nuevoUsuario.numeroCarnet) || string.IsNullOrWhiteSpace(nuevoUsuario.contrasena))
+        {
+            mensaje = "Carnet y contraseña son obligatorios.";
+            return;
+        }
+
+        nuevoUsuario.nombre = nuevoUsuario.nombre?.Trim() ?? "";
+        nuevoUsuario.numeroCarnet = nuevoUsuario.numeroCarnet.Trim();
+        nuevoUsuario.numeroCelular = nuevoUsuario.numeroCelular?.Trim() ?? "";
+
+        db.usuarios.Add(nuevoUsuario);
+        await db.SaveChangesAsync();
+
+        // Asigna un cuarto libre si existe para mantener coherencia con cuartos ocupados
+        var cuartoLibre = await db.cuartos
+            .OrderBy(c => c.idCuarto)
+            .FirstOrDefaultAsync(c => (c.idInquilino == null || c.idInquilino == 0) && c.estado != "ocupado");
+
+        if (cuartoLibre != null)
+        {
+            cuartoLibre.idInquilino = nuevoUsuario.idPrincipal;
+            cuartoLibre.estado = "ocupado";
+            await db.SaveChangesAsync();
+        }
+
+        CargarDatos();
+        nuevoUsuario = new usuario();
+        mostrarFormulario = false;
+        mensaje = cuartoLibre != null
+            ? $"Usuario registrado y asignado al cuarto #{cuartoLibre.idCuarto}."
+            : "Usuario registrado correctamente.";
+    }
+
+    void AbrirAsignarNombre(usuario item)
+    {
+        mostrarFormulario = false;
+        editando = false;
+        usuarioNombre = item;
+        nombreTemporal = item.nombre ?? "";
+        asignandoNombre = true;
+    }
+
+    void CancelarNombre()
+    {
+        asignandoNombre = false;
+        usuarioNombre = new usuario();
+        nombreTemporal = "";
+    }
+
+    void GuardarNombre()
+    {
+        var usuarioBD = db.usuarios
+            .FirstOrDefault(x => x.idPrincipal == usuarioNombre.idPrincipal);
+
+        if (usuarioBD != null)
+        {
+            usuarioBD.nombre = nombreTemporal.Trim();
+            db.SaveChanges();
+            mensaje = "Nombre guardado correctamente.";
+        }
+
+        CargarDatos();
+        CancelarNombre();
+    }
+
+    void EditarUsuario(usuario usuario)
+    {
+        mostrarFormulario = false;
+        asignandoNombre = false;
+
+        usuarioEditar = new usuario
+        {
+            idPrincipal = usuario.idPrincipal,
+            nombre = usuario.nombre,
+            numeroCarnet = usuario.numeroCarnet,
+            numeroCelular = usuario.numeroCelular,
+            contrasena = usuario.contrasena
+        };
+
+        editando = true;
+    }
+
+    void CancelarEdicion()
+    {
+        editando = false;
+        usuarioEditar = new usuario();
+    }
+
+    void ActualizarUsuario()
+    {
+        if (string.IsNullOrWhiteSpace(usuarioEditar.numeroCarnet) || string.IsNullOrWhiteSpace(usuarioEditar.contrasena))
+        {
+            mensaje = "Carnet y contraseña son obligatorios.";
+            return;
+        }
+
+        var usuarioBD = db.usuarios
+            .FirstOrDefault(x => x.idPrincipal == usuarioEditar.idPrincipal);
+
+        if (usuarioBD != null)
+        {
+            usuarioBD.nombre = usuarioEditar.nombre?.Trim() ?? "";
+            usuarioBD.numeroCarnet = usuarioEditar.numeroCarnet.Trim();
+            usuarioBD.numeroCelular = usuarioEditar.numeroCelular?.Trim() ?? "";
+            usuarioBD.contrasena = usuarioEditar.contrasena;
+
+            db.SaveChanges();
+            mensaje = "Usuario actualizado correctamente.";
+        }
+
+        CargarDatos();
+        editando = false;
+    }
+
+    void EliminarUsuario(usuario usuario)
+    {
+        var usuarioBD = db.usuarios
+            .FirstOrDefault(x => x.idPrincipal == usuario.idPrincipal);
+
+        if (usuarioBD != null)
+        {
+            // Libera cuartos asignados a este usuario
+            var cuartosAsignados = db.cuartos
+                .Where(c => c.idInquilino == usuarioBD.idPrincipal)
+                .ToList();
+
+            foreach (var c in cuartosAsignados)
+            {
+                c.idInquilino = null;
+                c.estado = "libre";
+            }
+
+            // Elimina pagos asociados si existen para evitar error de clave foránea
+            var pagosUsuario = db.pagos
+                .Where(p => p.idInquilino == usuarioBD.idPrincipal)
+                .ToList();
+
+            if (pagosUsuario.Any())
+            {
+                db.pagos.RemoveRange(pagosUsuario);
+            }
+
+            db.usuarios.Remove(usuarioBD);
+            db.SaveChanges();
+            mensaje = "Usuario eliminado correctamente.";
+        }
+
+        if (asignandoNombre && usuarioNombre.idPrincipal == usuario.idPrincipal)
+        {
+            CancelarNombre();
+        }
+
+        if (editando && usuarioEditar.idPrincipal == usuario.idPrincipal)
+        {
+            CancelarEdicion();
+        }
+
+        CargarDatos();
+    }
+}

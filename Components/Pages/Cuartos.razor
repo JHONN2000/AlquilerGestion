@@ -1,0 +1,76 @@
+﻿@page "/Cuartos"
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@inject BD db
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Catálogo de Habitaciones
+        </span>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            Cuartos Disponibles
+        </h1>
+        <p class="text-muted mb-0">
+            Revisa las habitaciones registradas, su estado actual y el precio mensual
+        </p>
+    </div>
+
+    <!-- Lista de cuartos -->
+    @if (!listaCuartos.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            No hay cuartos registrados por el momento.
+        </div>
+    }
+    else
+    {
+        <div class="contenedor-cuarto row g-4">
+            @foreach (var cuarto in listaCuartos)
+            {
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="tarjeta-cuarto border rounded p-3 h-100 bg-light shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(cuarto.fotos))
+                        {
+                            <img src="@cuarto.fotos"
+                                 alt="Foto del cuarto"
+                                 class="w-100 rounded mb-3 object-fit-cover"
+                                 style="height: 180px;" />
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center justify-content-center bg-white border rounded mb-3 text-muted small fst-italic"
+                                 style="height: 180px;">
+                                Sin foto
+                            </div>
+                        }
+
+                        <h2 class="h6 fw-semibold text-dark mb-1">
+                            Estado: <span class="badge @(cuarto.estado?.ToLower() == "libre" ? "bg-success" : "bg-secondary") text-capitalize">
+                            @cuarto.estado
+                        </span>
+                    </h2>
+
+                    <p class="fw-bold text-primary fs-5 mb-0">
+                        Precio: @cuarto.precio Bs
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+}
+</div>
+
+@code {
+    // LISTA DE CUARTOS DESDE SQL SERVER
+    List<cuarto> listaCuartos = new();
+
+    // CARGAR CUARTOS AL ABRIR PAGINA
+    protected override void OnInitialized()
+    {
+        listaCuartos = db.cuartos.AsNoTracking().ToList();
+    }
+}

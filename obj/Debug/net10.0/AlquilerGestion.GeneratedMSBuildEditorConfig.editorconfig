@@ -1,0 +1,112 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFramework = net10.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.EntryPointFilePath = 
+build_property.RootNamespace = AlquilerGestion
+build_property.RootNamespace = AlquilerGestion
+build_property.ProjectDir = D:\gestor de alquiler c#\AlquilerGestion\AlquilerGestion\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\gestor de alquiler c#\AlquilerGestion\AlquilerGestion
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Administrador.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbmlzdHJhZG9yLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Counter.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb3VudGVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Cuartos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDdWFydG9zLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/GestionCuartos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xHZXN0aW9uQ3VhcnRvcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/GestionInquilinos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xHZXN0aW9uSW5xdWlsaW5vcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/GestionPagos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xHZXN0aW9uUGFnb3MucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Inquilino.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xJbnF1aWxpbm8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/LoginAdministrador.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbkFkbWluaXN0cmFkb3IucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/LoginInquilino.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbklucXVpbGluby5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/NotFound.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOb3RGb3VuZC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/PerfilInquilino.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQZXJmaWxJbnF1aWxpbm8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Pages/Usuarios.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xVc3Vhcmlvcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-wt6zf13pdj
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Layout/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-thsfasybwd
+
+[D:/gestor de alquiler c\#/AlquilerGestion/AlquilerGestion/Components/Layout/ReconnectModal.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcUmVjb25uZWN0TW9kYWwucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-qikm2ji3lu

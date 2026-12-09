@@ -1,0 +1,183 @@
+﻿@page "/PerfilInquilino"
+@attribute [StreamRendering]
+
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@inject BD db
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Portal de Residentes
+        </span>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            Mi Perfil
+        </h1>
+        <p class="text-muted mb-0">
+            Consulta tus datos personales, el cuarto asignado y tu historial de pagos
+        </p>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="alert alert-info" role="alert">
+            Cargando datos...
+        </div>
+    }
+    else if (usuarioActual == null)
+    {
+        <div class="alert alert-warning" role="alert">
+            No se encontró un perfil de usuario activo. Inicia sesión nuevamente.
+        </div>
+    }
+    else
+    {
+        <!-- Datos del usuario / residente -->
+        <div class="p-4 border rounded bg-light mb-4">
+            <h2 class="h5 fw-bold text-dark mb-1">
+                Bienvenido, @(string.IsNullOrWhiteSpace(usuarioActual.nombre) ? "Usuario" : usuarioActual.nombre)
+            </h2>
+            <p class="text-muted small mb-4">
+                Información registrada en el sistema
+            </p>
+
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <small class="text-muted d-block">Carnet</small>
+                    <span class="fw-semibold text-dark">@usuarioActual.numeroCarnet</span>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                    <small class="text-muted d-block">Celular</small>
+                    <span class="fw-semibold text-dark">@(usuarioActual.numeroCelular ?? "No registrado")</span>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4">
+                    <small class="text-muted d-block">Total mensual cuartos</small>
+                    <span class="fw-bold text-primary">
+                        @cuartosAsignados.Sum(c => c.precio) Bs
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuarto(s) asignado(s) -->
+        <div class="p-4 border rounded bg-light mb-4">
+            <h2 class="h5 fw-bold text-dark border-bottom pb-2 mb-3">
+                Mi Cuarto
+            </h2>
+
+            @if (cuartosAsignados.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var c in cuartosAsignados)
+                    {
+                        <div class="col-12">
+                            <div class="row g-3 align-items-center bg-white p-3 border rounded">
+                                @if (!string.IsNullOrWhiteSpace(c.fotos))
+                                {
+                                    <div class="col-12 col-md-auto">
+                                        <img src="@c.fotos" width="250" height="180" class="rounded border object-fit-cover" />
+                                    </div>
+                                }
+
+                                <div class="col">
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Cuarto</small>
+                                        <span class="fw-bold text-dark">#@c.idCuarto</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">Estado</small>
+                                        <span class="fw-semibold text-capitalize">@c.estado</span>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block">Precio mensual</small>
+                                        <span class="fw-bold text-primary">@c.precio Bs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted fst-italic mb-0">
+                    No tiene cuarto asignado
+                </p>
+            }
+        </div>
+
+        <!-- Historial de pagos -->
+        <div class="p-4 border rounded bg-light">
+            <h2 class="h5 fw-bold text-dark border-bottom pb-2 mb-3">
+                Mis Pagos
+            </h2>
+
+            @if (pagos.Any())
+            {
+                <div class="table-responsive bg-white border rounded">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in pagos)
+                            {
+                                <tr>
+                                    <td>@p.fechaPago.ToShortDateString()</td>
+                                    <td class="fw-semibold">@p.monto Bs</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted fst-italic mb-0">
+                    No tienes pagos registrados.
+                </p>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    bool cargando = true;
+    usuario? usuarioActual;
+    List<cuarto> cuartosAsignados = new();
+    List<pago> pagos = new();
+
+    protected override void OnInitialized()
+    {
+        // Ajusta aquí según qué propiedad guarda el ID o carnet en tu clase Sesion
+        // Ejemplo: int id = Sesion.idUsuario; o string carnet = Sesion.numeroCarnet;
+        int id = Sesion.idInquilino;
+
+        usuarioActual = db.usuarios
+            .AsNoTracking()
+            .FirstOrDefault(u => u.idPrincipal == id);
+
+        if (usuarioActual != null)
+        {
+            cuartosAsignados = db.cuartos
+                .AsNoTracking()
+                .Where(c => c.idInquilino == usuarioActual.idPrincipal)
+                .OrderBy(c => c.idCuarto)
+                .ToList();
+
+            pagos = db.pagos
+                .AsNoTracking()
+                .Where(p => p.idInquilino == usuarioActual.idPrincipal)
+                .OrderByDescending(p => p.fechaPago)
+                .ToList();
+        }
+
+        cargando = false;
+    }
+}

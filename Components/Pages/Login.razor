@@ -1,0 +1,44 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Sistema Administrativo
+        </span>
+        <h1 class="display-5 fw-bold text-dark tracking-tight">
+            Gestión de Cuartos
+        </h1>
+        <p class="text-muted fs-5 mt-2">
+            Selecciona tu tipo de acceso para continuar
+        </p>
+        <hr class="w-25 mx-auto border-primary border-2 opacity-50 mt-4" />
+    </div>
+
+    <div class="d-grid gap-3 col-12 col-md-4 mx-auto">
+        <button class="btn btn-primary btn-lg shadow-sm" @onclick="IrAdministrador">
+            Administrador
+        </button>
+
+        <button class="btn btn-outline-primary btn-lg" @onclick="IrInquilino">
+            Inquilino
+        </button>
+
+        
+    </div>
+</div>
+
+@code {
+    void IrAdministrador()
+    {
+        Nav.NavigateTo("/Login-Administrador");
+    }
+
+    void IrInquilino()
+    {
+        Nav.NavigateTo("/LoginInquilino");
+    }
+
+  
+}

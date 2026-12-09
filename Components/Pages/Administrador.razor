@@ -1,0 +1,78 @@
+﻿@page "/Administrador"
+@inject NavigationManager navegar
+@rendermode InteractiveServer
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Panel de Control
+        </span>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            Bienvenido, Administrador
+        </h1>
+        <p class="text-muted mb-0">
+            Selecciona un módulo para gestionar el sistema de alquileres
+        </p>
+    </div>
+
+    <!-- Módulos de gestión -->
+    <h2 class="h5 fw-semibold text-dark mb-3">
+        Módulos del Sistema
+    </h2>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-lg-4">
+            <button class="btn btn-outline-primary w-100 py-3 fw-semibold" @onclick="irUsuarios">
+                Gestión de Usuarios
+            </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <button class="btn btn-outline-primary w-100 py-3 fw-semibold" @onclick="irCuartos">
+                Gestión de Cuartos
+            </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <button class="btn btn-outline-primary w-100 py-3 fw-semibold" @onclick="irInquilinos">
+                Gestión de Inquilinos
+            </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <button class="btn btn-outline-primary w-100 py-3 fw-semibold" @onclick="irPagos">
+                Gestión de Pagos
+            </button>
+        </div>
+
+        
+    </div>
+</div>
+
+@code {
+    void irUsuarios()
+    {
+        navegar.NavigateTo("/Usuarios");
+    }
+
+    void irCuartos()
+    {
+        navegar.NavigateTo("/GestionCuartos");
+    }
+
+    void irInquilinos()
+    {
+        navegar.NavigateTo("/GestionInquilinos");
+    }
+
+    void irPagos()
+    {
+        navegar.NavigateTo("/GestionPagos");
+    }
+
+   
+}

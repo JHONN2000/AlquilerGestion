@@ -1,0 +1,104 @@
+﻿@page "/GestionPagos"
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@inject BD db
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Control Financiero
+        </span>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            Gestión de Pagos
+        </h1>
+        <p class="text-muted mb-0">
+            Consulta el historial de pagos realizados por los inquilinos y sus comprobantes QR
+        </p>
+    </div>
+
+    <!-- Tabla de pagos -->
+    <div>
+        <h2 class="h5 fw-semibold text-dark mb-3">
+            Historial General de Pagos (@listaPagos.Count)
+        </h2>
+
+        @if (!listaPagos.Any())
+        {
+            <div class="alert alert-info" role="alert">
+                No hay pagos registrados en el sistema.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive border rounded">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID Pago</th>
+                            <th>Fecha</th>
+                            <th>Monto</th>
+                            <th>Inquilino</th>
+                            <th>Carnet</th>
+                            <th>Celular</th>
+                            <th class="text-center">QR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in listaPagos)
+                        {
+                            var u = usuariosPorId.GetValueOrDefault(p.idInquilino);
+
+                            <tr>
+                                <td class="text-muted fw-semibold">#@p.idPagos</td>
+                                <td>@p.fechaPago.ToShortDateString()</td>
+                                <td class="fw-bold text-success">@p.monto Bs</td>
+                                <td class="fw-medium">
+                                    @(string.IsNullOrWhiteSpace(u?.nombre) ? "Sin asignar" : u.nombre)
+                                </td>
+                                <td>@(u?.numeroCarnet ?? "-")</td>
+                                <td>@(u?.numeroCelular ?? "-")</td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrWhiteSpace(p.qr))
+                                    {
+                                        <img src="@p.qr"
+                                             alt="Comprobante QR"
+                                             width="70"
+                                             height="70"
+                                             class="rounded border object-fit-cover" />
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                                            Sin QR
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    List<pago> listaPagos = new();
+    Dictionary<int, usuario> usuariosPorId = new();
+
+    protected override void OnInitialized()
+    {
+        usuariosPorId = db.usuarios
+            .AsNoTracking()
+            .ToDictionary(u => u.idPrincipal);
+
+        listaPagos = db.pagos
+            .AsNoTracking()
+            .OrderByDescending(p => p.fechaPago)
+            .ThenByDescending(p => p.idPagos)
+            .ToList();
+    }
+}

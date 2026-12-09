@@ -1,0 +1,398 @@
+﻿@page "/GestionInquilinos"
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@inject BD db
+
+<div class="container py-4">
+    <!-- Encabezado principal -->
+    <div class="border-bottom pb-3 mb-4">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+            Administración de Residentes
+        </span>
+        <h1 class="h2 fw-bold text-dark mb-1">
+            Gestión de Inquilinos
+        </h1>
+        <p class="text-muted mb-0">
+            Consulta el listado general (@listaUsuarios.Count inquilinos / @listaUsuarios.Count usuarios), revisa perfiles, cuartos asignados e historial de pagos
+        </p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-4" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = string.Empty"></button>
+        </div>
+    }
+
+    <!-- Sección Lista de Inquilinos -->
+    <div class="mb-5">
+        <h2 class="h5 fw-semibold text-dark mb-3">
+            Lista de Inquilinos (@listaUsuarios.Count)
+        </h2>
+
+        <div class="table-responsive border rounded">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Carnet</th>
+                        <th>Celular</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!listaUsuarios.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No hay inquilinos/usuarios registrados.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in listaUsuarios)
+                        {
+                            <tr>
+                                <td class="fw-medium">
+                                    @NombreUsuario(item)
+                                </td>
+                                <td>@item.numeroCarnet</td>
+                                <td>@(item.numeroCelular ?? "No registrado")</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => VerPerfil(item.idPrincipal)">
+                                        Ver Perfil
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sección Perfil del Inquilino -->
+    @if (usuarioSeleccionado != null)
+    {
+        <div class="p-4 border rounded bg-light">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                <div>
+                    <span class="text-uppercase small fw-semibold text-primary">Detalle del Residente</span>
+                    <h2 class="h4 fw-bold text-dark mb-0">
+                        Perfil de @NombreUsuario(usuarioSeleccionado)
+                    </h2>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarPerfil">
+                    Cerrar perfil
+                </button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Nombre</small>
+                    <span class="fw-semibold text-dark">@NombreUsuario(usuarioSeleccionado)</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Carnet</small>
+                    <span class="fw-semibold text-dark">@usuarioSeleccionado.numeroCarnet</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Celular</small>
+                    <span class="fw-semibold text-dark">@(usuarioSeleccionado.numeroCelular ?? "No registrado")</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Total mensual cuartos</small>
+                    <span class="fw-bold text-primary">
+                        @cuartosSeleccionados.Sum(c => c.precio) Bs (@cuartosSeleccionados.Count cuarto(s))
+                    </span>
+                </div>
+            </div>
+
+            <!-- Asignar otro cuarto libre -->
+            <div class="bg-white p-3 border rounded mb-4">
+                <label class="form-label small fw-semibold text-secondary mb-2">
+                    Asignar cuarto disponible a @NombreUsuario(usuarioSeleccionado)
+                </label>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <select class="form-select" @bind="idCuartoAAsignar">
+                            <option value="0">-- Selecciona un cuarto libre --</option>
+                            @foreach (var libre in cuartosLibres)
+                            {
+                                <option value="@libre.idCuarto">
+                                    Cuarto #@libre.idCuarto — @libre.precio Bs (@libre.estado)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button"
+                                class="btn btn-success w-100"
+                                disabled="@(idCuartoAAsignar == 0)"
+                                @onclick="AsignarCuartoSeleccionado">
+                            Asignar Cuarto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subsección Cuarto(s) Asignado(s) -->
+            <div class="mb-4">
+                <h3 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mb-3">
+                    Cuarto(s) Asignado(s)
+                </h3>
+
+                @if (cuartosSeleccionados.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var c in cuartosSeleccionados)
+                        {
+                            <div class="col-md-6">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 bg-white p-3 border rounded">
+                                    <div class="d-flex flex-wrap gap-4">
+                                        <div>
+                                            <small class="text-muted d-block">Cuarto</small>
+                                            <span class="fw-bold text-dark">#@c.idCuarto</span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Inquilino</small>
+                                            <span class="fw-semibold text-dark">@NombrePorId(c.idInquilino)</span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Estado</small>
+                                            <span class="fw-semibold text-capitalize">@c.estado</span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Precio mensual</small>
+                                            <span class="fw-bold text-primary">@c.precio Bs</span>
+                                        </div>
+                                    </div>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => LiberarCuarto(c.idCuarto)">
+                                        Liberar
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic mb-0">
+                        No tiene cuarto asignado
+                    </p>
+                }
+            </div>
+
+            <!-- Subsección Pagos -->
+            <div>
+                <h3 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mb-3">
+                    Historial de Pagos
+                </h3>
+
+                @if (pagosSeleccionados.Any())
+                {
+                    <div class="table-responsive bg-white border rounded">
+                        <table class="table table-sm table-striped align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pago in pagosSeleccionados)
+                                {
+                                    <tr>
+                                        <td>@pago.fechaPago.ToShortDateString()</td>
+                                        <td class="fw-semibold">@pago.monto Bs</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic mb-0">
+                        No hay pagos registrados para este inquilino.
+                    </p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    List<usuario> listaUsuarios = new();
+    Dictionary<int, usuario> usuariosPorId = new();
+    usuario? usuarioSeleccionado;
+    List<cuarto> cuartosSeleccionados = new();
+    List<cuarto> cuartosLibres = new();
+    List<pago> pagosSeleccionados = new();
+
+    int idCuartoAAsignar = 0;
+    string mensaje = "";
+
+    protected override void OnInitialized()
+    {
+        CargarDatos();
+    }
+
+    string NombreUsuario(usuario? u)
+    {
+        return string.IsNullOrWhiteSpace(u?.nombre) ? "Sin nombre" : u.nombre.Trim();
+    }
+
+    string NombrePorId(int? idInquilino)
+    {
+        if (idInquilino == null || idInquilino == 0)
+            return "Sin asignar";
+
+        return usuariosPorId.TryGetValue(idInquilino.Value, out var u)
+            ? NombreUsuario(u)
+            : "Sin asignar";
+    }
+
+    void CargarDatos()
+    {
+        var usuarios = db.usuarios
+            .OrderBy(u => u.idPrincipal)
+            .ToList();
+
+        var idsValidos = usuarios.Select(u => u.idPrincipal).ToHashSet();
+
+        // Limpia cuartos ocupados que apunten a un idInquilino inexistente
+        var cuartosHuerfanos = db.cuartos
+            .Where(c => c.idInquilino != null && !idsValidos.Contains(c.idInquilino.Value))
+            .ToList();
+
+        foreach (var c in cuartosHuerfanos)
+        {
+            c.idInquilino = null;
+            c.estado = "libre";
+        }
+
+        // Asegura que cada usuario/inquilino tenga al menos un cuarto si hay cuartos libres
+        var cuartosDisponibles = db.cuartos
+            .OrderBy(c => c.idCuarto)
+            .Where(c => (c.idInquilino == null || c.idInquilino == 0) && c.estado != "ocupado")
+            .ToList();
+
+        int idxCuarto = 0;
+        foreach (var u in usuarios)
+        {
+            bool tieneCuarto = db.cuartos.Any(c => c.idInquilino == u.idPrincipal && c.estado == "ocupado");
+            if (!tieneCuarto && idxCuarto < cuartosDisponibles.Count)
+            {
+                var cLibre = cuartosDisponibles[idxCuarto++];
+                cLibre.idInquilino = u.idPrincipal;
+                cLibre.estado = "ocupado";
+            }
+        }
+
+        if (db.ChangeTracker.HasChanges())
+        {
+            db.SaveChanges();
+        }
+
+        listaUsuarios = db.usuarios
+            .AsNoTracking()
+            .OrderBy(u => u.idPrincipal)
+            .ToList();
+
+        usuariosPorId = listaUsuarios.ToDictionary(u => u.idPrincipal);
+
+        CargarCuartosLibres();
+
+        if (usuarioSeleccionado != null)
+        {
+            RefrescarDetalleSeleccionado();
+        }
+    }
+
+    void CargarCuartosLibres()
+    {
+        cuartosLibres = db.cuartos
+            .AsNoTracking()
+            .Where(c => (c.idInquilino == null || c.idInquilino == 0) && c.estado != "ocupado")
+            .OrderBy(c => c.idCuarto)
+            .ToList();
+    }
+
+    void VerPerfil(int idPrincipal)
+    {
+        usuarioSeleccionado = listaUsuarios.FirstOrDefault(u => u.idPrincipal == idPrincipal);
+        idCuartoAAsignar = 0;
+        mensaje = "";
+
+        if (usuarioSeleccionado != null)
+        {
+            RefrescarDetalleSeleccionado();
+        }
+    }
+
+    void RefrescarDetalleSeleccionado()
+    {
+        if (usuarioSeleccionado == null) return;
+
+        cuartosSeleccionados = db.cuartos
+            .AsNoTracking()
+            .Where(c => c.idInquilino == usuarioSeleccionado.idPrincipal)
+            .OrderBy(c => c.idCuarto)
+            .ToList();
+
+        pagosSeleccionados = db.pagos
+            .AsNoTracking()
+            .Where(p => p.idInquilino == usuarioSeleccionado.idPrincipal)
+            .OrderByDescending(p => p.fechaPago)
+            .ToList();
+
+        CargarCuartosLibres();
+    }
+
+    void AsignarCuartoSeleccionado()
+    {
+        if (usuarioSeleccionado == null || idCuartoAAsignar == 0) return;
+
+        var cuartoBD = db.cuartos.FirstOrDefault(c => c.idCuarto == idCuartoAAsignar);
+        if (cuartoBD != null)
+        {
+            cuartoBD.idInquilino = usuarioSeleccionado.idPrincipal;
+            cuartoBD.estado = "ocupado";
+            db.SaveChanges();
+
+            mensaje = $"Cuarto #{cuartoBD.idCuarto} asignado a {NombreUsuario(usuarioSeleccionado)}.";
+            idCuartoAAsignar = 0;
+            RefrescarDetalleSeleccionado();
+        }
+    }
+
+    void LiberarCuarto(int idCuarto)
+    {
+        var cuartoBD = db.cuartos.FirstOrDefault(c => c.idCuarto == idCuarto);
+        if (cuartoBD != null)
+        {
+            string nombreResidente = NombrePorId(cuartoBD.idInquilino);
+            cuartoBD.idInquilino = null;
+            cuartoBD.estado = "libre";
+            db.SaveChanges();
+
+            mensaje = $"Cuarto #{cuartoBD.idCuarto} liberado (antes de {nombreResidente}).";
+            RefrescarDetalleSeleccionado();
+        }
+    }
+
+    void CerrarPerfil()
+    {
+        usuarioSeleccionado = null;
+        cuartosSeleccionados.Clear();
+        pagosSeleccionados.Clear();
+        idCuartoAAsignar = 0;
+    }
+}

@@ -1,0 +1,95 @@
+﻿@page "/LoginInquilino"
+@using AlquilerGestion.data
+@using AlquilerGestion.Models
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@inject BD db
+@inject NavigationManager Nav
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-4">
+            <!-- Encabezado -->
+            <div class="text-center mb-4">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-semibold">
+                    Portal de Residentes
+                </span>
+                <h1 class="h3 fw-bold text-dark mb-1">
+                    Acceso de Inquilino
+                </h1>
+                <p class="text-muted small mb-0">
+                    Ingresa tu número de carnet para consultar tu perfil y pagos
+                </p>
+            </div>
+
+            <!-- Formulario de acceso -->
+            <div class="p-4 border rounded bg-light shadow-sm">
+                <div class="mb-3">
+                    <label for="inputCarnet" class="form-label small text-muted">
+                        Número de carnet
+                    </label>
+                    <input id="inputCarnet"
+                           class="form-control"
+                           placeholder="Ej. 1234567"
+                           @bind="carnet"
+                           @bind:event="oninput" />
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary w-100 py-2 fw-semibold"
+                        disabled="@cargando"
+                        @onclick="Ingresar">
+                    @(cargando ? "Verificando..." : "Ingresar")
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(mensaje))
+                {
+                    <div class="alert alert-danger py-2 px-3 mt-3 mb-0 small" role="alert">
+                        @mensaje
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    string carnet = "";
+    string mensaje = "";
+    bool cargando = false;
+
+    async Task Ingresar()
+    {
+        mensaje = "";
+        string carnetLimpio = carnet.Trim();
+
+        if (string.IsNullOrWhiteSpace(carnetLimpio))
+        {
+            mensaje = "Por favor, ingresa tu número de carnet.";
+            return;
+        }
+
+        cargando = true;
+
+        try
+        {
+            var usuarioEncontrado = await db.usuarios
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.numeroCarnet != null && u.numeroCarnet.Trim() == carnetLimpio);
+
+            if (usuarioEncontrado != null)
+            {
+                Sesion.idInquilino = usuarioEncontrado.idPrincipal;
+                Nav.NavigateTo("/PerfilInquilino");
+            }
+            else
+            {
+                mensaje = "Carnet incorrecto. Verifica e intenta nuevamente.";
+            }
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}
